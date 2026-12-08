@@ -4,13 +4,12 @@ const User = require('../models/User');
 const Secteur = require('../models/Secteur');
 const Site = require('../models/Site');
 const Intervention = require('../models/Intervention');
+const zones = require('./data/zones.json');
 
-const BASE_LNG = -7.5898;
-const BASE_LAT = 33.5731;
-const DEG_PER_KM = 1 / 111.2;
+// Centre of Youssoufia (longitude first)
+const BASE = [-8.53, 32.2467];
 
 const point = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] });
-const northOf = (km) => point(BASE_LNG, BASE_LAT + km * DEG_PER_KM);
 const addMinutes = (date, m) => new Date(date.getTime() + m * 60000);
 
 const FLOW = ['a_prendre', 'affectee', 'en_cours', 'terminee'];
@@ -56,39 +55,45 @@ const seed = async () => {
     User.syncIndexes(),
   ]);
 
+  // Users
   const password = 'Password123!';
   const [c1, c2, t1, t2, t3] = await User.create([
     { nom: 'Client Un', email: 'client1@geoassist.test', motDePasse: password, role: 'client' },
     { nom: 'Client Deux', email: 'client2@geoassist.test', motDePasse: password, role: 'client' },
     {
       nom: 'Technicien Un', email: 'tech1@geoassist.test', motDePasse: password, role: 'technicien',
-      disponible: true, location: point(BASE_LNG, BASE_LAT), locationUpdatedAt: new Date(),
+      disponible: true, location: point(...BASE), locationUpdatedAt: new Date(),
     },
     {
       nom: 'Technicien Deux', email: 'tech2@geoassist.test', motDePasse: password, role: 'technicien',
-      disponible: false, location: northOf(40), locationUpdatedAt: new Date(),
+      disponible: false, location: point(-8.52, 32.16), locationUpdatedAt: new Date(),
     },
     {
       nom: 'Technicien Trois', email: 'tech3@geoassist.test', motDePasse: password, role: 'technicien',
-      disponible: true, location: northOf(6), locationUpdatedAt: new Date(),
+      disponible: true, location: point(-8.53, 32.2602), locationUpdatedAt: new Date(),
     },
   ]);
 
-  const [secA, secB, secC] = await Secteur.insertMany([
-    { code: 'CASA', libelle: 'Casablanca', actif: true },
-    { code: 'MOHA', libelle: 'Mohammedia', actif: true },
-    { code: 'SETT', libelle: 'Settat', actif: false },
-  ]);
+  // Sectors (polygons from zones.json); Esbiaat is inactive
+  const secteurs = await Secteur.insertMany(
+    zones.map((z) => ({ ...z, actif: z.code !== 'ESBI' }))
+  );
+  const byCode = Object.fromEntries(secteurs.map((s) => [s.code, s]));
+  const yous = byCode.YOUS;
+  const gant = byCode.GANT;
+  const esbi = byCode.ESBI;
 
+  // Sites: each point lies inside its sector's polygon
   const sites = await Site.insertMany([
-    { nom: 'Usine Nord', adresse: 'Zone industrielle 1', client: c1._id, secteur: secA._id, location: northOf(2) },
-    { nom: 'Entrepot Est', adresse: 'Route 12', client: c2._id, secteur: secA._id, location: northOf(6) },
-    { nom: 'Atelier Centre', adresse: 'Avenue Hassan II', client: c1._id, secteur: secA._id, location: northOf(12) },
-    { nom: 'Depot Mohammedia', adresse: 'Rue du Port', client: c2._id, secteur: secB._id, location: northOf(25) },
-    { nom: 'Station Sud', adresse: 'Boulevard 5', client: c1._id, secteur: secB._id, location: northOf(40) },
-    { nom: 'Ferme Settat', adresse: 'Route de Settat', client: c2._id, secteur: secC._id, location: northOf(80) },
+    { nom: 'Atelier Centre', adresse: 'Centre-ville, Youssoufia', client: c1._id, secteur: yous._id, location: point(-8.53, 32.2602) },
+    { nom: 'Cabinet Medical', adresse: 'Quartier Est, Youssoufia', client: c2._id, secteur: yous._id, location: point(-8.51, 32.265) },
+    { nom: 'Depot Nord', adresse: 'Route nord, El Gantour', client: c1._id, secteur: gant._id, location: point(-8.495, 32.31) },
+    { nom: 'Station Sud', adresse: 'Route sud, El Gantour', client: c2._id, secteur: gant._id, location: point(-8.52, 32.16) },
+    { nom: 'Entrepot Est', adresse: 'Piste est, El Gantour', client: c1._id, secteur: gant._id, location: point(-8.45, 32.14) },
+    { nom: 'Ferme Esbiaat', adresse: 'Douar ouest, Esbiaat', client: c2._id, secteur: esbi._id, location: point(-8.7, 32.22) },
   ]);
 
+  // Interventions
   const defs = [
     { titre: 'Pompe hors service', site: 0, statut: 'a_prendre' },
     { titre: 'Climatisation en panne', site: 1, statut: 'a_prendre' },
@@ -96,9 +101,9 @@ const seed = async () => {
     { titre: 'Groupe electrogene arrete', site: 3, statut: 'a_prendre' },
     { titre: 'Convoyeur bloque', site: 4, statut: 'a_prendre' },
     { titre: 'Chaudiere en defaut', site: 5, statut: 'a_prendre' },
-    { titre: 'Fuite hydraulique', site: 0, statut: 'affectee', tech: t2 },
-    { titre: 'Panne electrique', site: 1, statut: 'en_cours', tech: t3 },
-    { titre: 'Capteur defectueux', site: 2, statut: 'terminee', tech: t1, duree: 90 },
+    { titre: 'Fuite hydraulique', site: 1, statut: 'affectee', tech: t2 },
+    { titre: 'Panne electrique', site: 3, statut: 'en_cours', tech: t3 },
+    { titre: 'Capteur defectueux', site: 0, statut: 'terminee', tech: t1, duree: 90 },
     { titre: 'Ventilation arretee', site: 0, statut: 'terminee', tech: t1, duree: 30 },
   ];
 
