@@ -29,3 +29,9 @@ console.log('zones.json written');
 // gantour 6b17d83c20b2b13bda79e680
 // yous 6b17d83c20b2b13bda79e67e
 // esbi 6b17d83c20b2b13bda79e67f
+
+
+// {
+//   "email": "client1@geoassist.test",
+//   "motDePasse": "Password123!"
+// }

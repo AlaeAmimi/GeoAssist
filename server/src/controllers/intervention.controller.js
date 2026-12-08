@@ -9,4 +9,13 @@ const createIntervention = async (req, res, next) => {
   }
 };
 
-module.exports = { createIntervention };
+const getInterventions = async (req, res, next) => {
+  try {
+    const interventions = await interventionService.getInterventions(req.user, req.query);
+    res.json(interventions);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { createIntervention, getInterventions };

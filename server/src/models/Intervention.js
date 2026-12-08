@@ -42,3 +42,4 @@ interventionSchema.index(
 );
 
 module.exports = mongoose.model('Intervention', interventionSchema);
+module.exports.STATUTS = STATUTS;

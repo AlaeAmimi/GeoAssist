@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { STATUTS } = require('../models/Intervention');
 
 const validateIntervention = ({ titre, description, site }) => {
   if (typeof titre !== 'string' || !titre.trim()) return 'Title is required';
@@ -7,4 +8,10 @@ const validateIntervention = ({ titre, description, site }) => {
   return null;
 };
 
-module.exports = { validateIntervention };
+const validateFilters = ({ statut, secteur }) => {
+  if (statut !== undefined && !STATUTS.includes(statut)) return 'Invalid status';
+  if (secteur !== undefined && !mongoose.isValidObjectId(secteur)) return 'Invalid sector';
+  return null;
+};
+
+module.exports = { validateIntervention, validateFilters };

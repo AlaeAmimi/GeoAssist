@@ -20,4 +20,16 @@ const createIntervention = async (clientId, { titre, description, site: siteId }
   });
 };
 
-module.exports = { createIntervention };
+const getInterventions = async (user, { statut, secteur }) => {
+  const filter = user.role === 'client' ? { client: user._id } : { technicien: user._id };
+  if (statut) filter.statut = statut;
+  if (secteur) filter.secteur = secteur;
+
+  return Intervention.find(filter)
+    .select('-notes -historique')
+    .populate('site', 'nom adresse')
+    .populate('secteur', 'code libelle actif')
+    .sort({ createdAt: -1 });
+};
+
+module.exports = { createIntervention, getInterventions };
