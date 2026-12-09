@@ -14,4 +14,23 @@ const validateFilters = ({ statut, secteur }) => {
   return null;
 };
 
-module.exports = { validateIntervention, validateFilters };
+const validateRayon = ({ rayon }) => {
+  if (typeof rayon !== 'string' && typeof rayon !== 'number') return 'rayon is required';
+  const r = Number(rayon);
+  if (!Number.isFinite(r) || r < 0.1 || r > 50) return 'rayon must be between 0.1 and 50 km';
+  return null;
+};
+
+const validateStatut = ({ statut }) => {
+  if (!['en_cours', 'terminee'].includes(statut)) return 'statut must be en_cours or terminee';
+  return null;
+};
+
+const validateNote = ({ texte }) => {
+  if (typeof texte !== 'string') return 'Text is required';
+  const length = texte.trim().length;
+  if (length < 1 || length > 1000) return 'Text must be between 1 and 1000 characters';
+  return null;
+};
+
+module.exports = { validateIntervention, validateFilters, validateRayon, validateStatut, validateNote};

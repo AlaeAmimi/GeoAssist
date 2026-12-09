@@ -6,8 +6,8 @@ const Site = require('../models/Site');
 const Intervention = require('../models/Intervention');
 const zones = require('./data/zones.json');
 
-// Centre of Youssoufia (longitude first)
-const BASE = [-8.53, 32.2467];
+// Centre of Casablanca, inside Maârif (longitude first)
+const BASE = [-7.63, 33.57];
 
 const point = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] });
 const addMinutes = (date, m) => new Date(date.getTime() + m * 60000);
@@ -39,6 +39,17 @@ const buildIntervention = (def, siteDoc) => {
   };
 };
 
+// safety net: the site's point must lie inside its sector's polygon
+const assertInside = async (secteur, siteDef) => {
+  const inside = await Secteur.exists({
+    _id: secteur._id,
+    zone: { $geoIntersects: { $geometry: siteDef.location } },
+  });
+  if (!inside) {
+    throw new Error(`Site "${siteDef.nom}" is outside the sector ${secteur.libelle}`);
+  }
+};
+
 const seed = async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
@@ -66,32 +77,36 @@ const seed = async () => {
     },
     {
       nom: 'Technicien Deux', email: 'tech2@geoassist.test', motDePasse: password, role: 'technicien',
-      disponible: false, location: point(-8.52, 32.16), locationUpdatedAt: new Date(),
+      disponible: false, location: point(-7.62, 33.53), locationUpdatedAt: new Date(),
     },
     {
       nom: 'Technicien Trois', email: 'tech3@geoassist.test', motDePasse: password, role: 'technicien',
-      disponible: true, location: point(-8.53, 32.2602), locationUpdatedAt: new Date(),
+      disponible: true, location: point(-7.625, 33.5602), locationUpdatedAt: new Date(),
     },
   ]);
 
-  // Sectors (polygons from zones.json); Esbiaat is inactive
+  // Sectors: the 16 arrondissements, Sidi Bernoussi is inactive
   const secteurs = await Secteur.insertMany(
-    zones.map((z) => ({ ...z, actif: z.code !== 'ESBI' }))
+    zones.map((z) => ({ ...z, actif: z.code !== 'SBER' }))
   );
   const byCode = Object.fromEntries(secteurs.map((s) => [s.code, s]));
-  const yous = byCode.YOUS;
-  const gant = byCode.GANT;
-  const esbi = byCode.ESBI;
 
   // Sites: each point lies inside its sector's polygon
-  const sites = await Site.insertMany([
-    { nom: 'Atelier Centre', adresse: 'Centre-ville, Youssoufia', client: c1._id, secteur: yous._id, location: point(-8.53, 32.2602) },
-    { nom: 'Cabinet Medical', adresse: 'Quartier Est, Youssoufia', client: c2._id, secteur: yous._id, location: point(-8.51, 32.265) },
-    { nom: 'Depot Nord', adresse: 'Route nord, El Gantour', client: c1._id, secteur: gant._id, location: point(-8.495, 32.31) },
-    { nom: 'Station Sud', adresse: 'Route sud, El Gantour', client: c2._id, secteur: gant._id, location: point(-8.52, 32.16) },
-    { nom: 'Entrepot Est', adresse: 'Piste est, El Gantour', client: c1._id, secteur: gant._id, location: point(-8.45, 32.14) },
-    { nom: 'Ferme Esbiaat', adresse: 'Douar ouest, Esbiaat', client: c2._id, secteur: esbi._id, location: point(-8.7, 32.22) },
-  ]);
+  const siteDefs = [
+    { nom: 'Atelier Maarif', adresse: 'Maârif, Casablanca', client: c1._id, secteur: 'MAAR', location: point(-7.625, 33.5602) },
+    { nom: 'Cabinet Ain Chock', adresse: 'Aïn-Chock, Casablanca', client: c2._id, secteur: 'ACHO', location: point(-7.62, 33.545) },
+    { nom: 'Depot Anfa', adresse: 'Anfa, Casablanca', client: c1._id, secteur: 'ANFA', location: point(-7.68, 33.583) },
+    { nom: 'Station Hay Hassani', adresse: 'Hay-Hassani, Casablanca', client: c2._id, secteur: 'HHAS', location: point(-7.69, 33.535) },
+    { nom: 'Entrepot Sidi Moumen', adresse: 'Sidi Moumen, Casablanca', client: c1._id, secteur: 'SMOU', location: point(-7.52, 33.58) },
+    { nom: 'Usine Sidi Bernoussi', adresse: 'Sidi Bernoussi, Casablanca', client: c2._id, secteur: 'SBER', location: point(-7.505, 33.62) },
+  ];
+
+  for (const s of siteDefs) {
+    await assertInside(byCode[s.secteur], s);
+  }
+  const sites = await Site.insertMany(
+    siteDefs.map((s) => ({ ...s, secteur: byCode[s.secteur]._id }))
+  );
 
   // Interventions
   const defs = [
@@ -115,6 +130,6 @@ const seed = async () => {
 };
 
 seed().catch((err) => {
-  console.error('Seed error:', err);
+  console.error('Seed error:', err.message);
   process.exit(1);
 });

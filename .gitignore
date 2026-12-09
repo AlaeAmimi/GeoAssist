@@ -1,4 +1,4 @@
 node_modules
 .env
 dist
-server/src/seed/data/07.geojson
+server/src/seed/data/casablanca.geojson
