@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/auth/Login';
-import ClientHome from './pages/client/ClientHome';
+import Sites from './pages/client/Sites';
 import TechnicienHome from './pages/technicien/TechnicienHome';
 
 export default function App() {
@@ -10,7 +10,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute role="client" />}>
-        <Route path="/client" element={<ClientHome />} />
+        <Route path="/client" element={<Navigate to="/client/sites" replace />} />
+        <Route path="/client/sites" element={<Sites />} />
       </Route>
 
       <Route element={<ProtectedRoute role="technicien" />}>
