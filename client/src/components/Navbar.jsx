@@ -2,7 +2,10 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const LINKS = {
-  client: [{ to: '/client/sites', label: 'My sites' }],
+  client: [
+    { to: '/client/sites', label: 'My sites' },
+    { to: '/client/interventions', label: 'Interventions' },
+  ],
   technicien: [],
 };
 
@@ -17,19 +20,23 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <span className="brand">GeoAssist</span>
-      <div className="nav-links">
-        {user.role === 'client' ? (
-          <NavLink to="/client/sites">
-            My sites
-          </NavLink>
-        ) : null}
-        <span className="muted">
-          {user.nom} ({user.role})
-        </span>
-        <button className="btn btn-secondary" onClick={handleLogout}>
-          Logout
-        </button>
+      <div className="navbar-inner">
+        <span className="brand">GeoAssist</span>
+
+        <div className="nav-center">
+          {LINKS[user.role].map((link) => (
+            <NavLink key={link.to} to={link.to}>
+              {link.label}
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="nav-user">
+          <span>{user.nom}</span>
+          <button className="nav-logout" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </div>
     </nav>
   );

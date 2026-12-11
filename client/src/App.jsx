@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/auth/Login';
 import Sites from './pages/client/Sites';
+import CreateSite from './pages/client/CreateSite';
+import ReportBreakdown from './pages/client/ReportBreakdown';
+import Interventions from './pages/client/Interventions';
 import TechnicienHome from './pages/technicien/TechnicienHome';
 
 export default function App() {
@@ -12,6 +15,9 @@ export default function App() {
       <Route element={<ProtectedRoute role="client" />}>
         <Route path="/client" element={<Navigate to="/client/sites" replace />} />
         <Route path="/client/sites" element={<Sites />} />
+        <Route path="/client/sites/new" element={<CreateSite />} />
+        <Route path="/client/interventions" element={<Interventions />} />
+        <Route path="/client/interventions/new" element={<ReportBreakdown />} />
       </Route>
 
       <Route element={<ProtectedRoute role="technicien" />}>
