@@ -277,3 +277,14 @@ textarea { min-height: 110px; resize: vertical; }
   margin-bottom: 0.6rem;
 }
 .note-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.2rem; }
+/* technician position */
+.availability {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.availability h2 { margin-bottom: 0.4rem; }
+.availability p { margin: 0.5rem 0 0; }
+.position-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
