@@ -100,7 +100,9 @@ export default function Interventions() {
             <tbody>
               {interventions.map((i) => (
                 <tr key={i._id}>
-                  <td>{i.titre}</td>
+                  <td>
+                    <Link to={`/client/interventions/${i._id}`}>{i.titre}</Link>
+                   </td>
                   <td>{i.site.nom}</td>
                   <td>{i.secteur.libelle}</td>
                   <td>

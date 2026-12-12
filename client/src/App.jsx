@@ -5,6 +5,7 @@ import Sites from './pages/client/Sites';
 import CreateSite from './pages/client/CreateSite';
 import ReportBreakdown from './pages/client/ReportBreakdown';
 import Interventions from './pages/client/Interventions';
+import InterventionDetail from './pages/shared/InterventionDetail';
 import TechnicienHome from './pages/technicien/TechnicienHome';
 
 export default function App() {
@@ -18,10 +19,12 @@ export default function App() {
         <Route path="/client/sites/new" element={<CreateSite />} />
         <Route path="/client/interventions" element={<Interventions />} />
         <Route path="/client/interventions/new" element={<ReportBreakdown />} />
+        <Route path="/client/interventions/:id" element={<InterventionDetail />} />
       </Route>
 
       <Route element={<ProtectedRoute role="technicien" />}>
         <Route path="/technicien" element={<TechnicienHome />} />
+        <Route path="/technicien/missions/:id" element={<InterventionDetail />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />

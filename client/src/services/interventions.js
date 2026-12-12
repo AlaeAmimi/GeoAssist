@@ -5,3 +5,12 @@ export const createIntervention = (data) =>
 
 export const getInterventions = (params) =>
   api.get('/interventions', { params }).then((res) => res.data);
+
+export const getIntervention = (id) =>
+  api.get(`/interventions/${id}`).then((res) => res.data);
+
+export const addNote = (id, texte) =>
+  api.post(`/interventions/${id}/notes`, { texte }).then((res) => res.data);
+
+export const changeStatus = (id, statut) =>
+  api.patch(`/interventions/${id}/statut`, { statut }).then((res) => res.data);
