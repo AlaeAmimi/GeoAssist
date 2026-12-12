@@ -14,3 +14,9 @@ export const addNote = (id, texte) =>
 
 export const changeStatus = (id, statut) =>
   api.patch(`/interventions/${id}/statut`, { statut }).then((res) => res.data);
+
+export const findNearby = (rayon) =>
+  api.get('/interventions/proches', { params: { rayon } }).then((res) => res.data);
+
+export const claimIntervention = (id, rayon) =>
+  api.patch(`/interventions/${id}/prise-en-charge`, { rayon }).then((res) => res.data);

@@ -288,3 +288,18 @@ textarea { min-height: 110px; resize: vertical; }
 .availability h2 { margin-bottom: 0.4rem; }
 .availability p { margin: 0.5rem 0 0; }
 .position-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
+/* nearby search */
+.search-form { display: flex; align-items: flex-end; gap: 1rem; }
+.search-form > div { flex: 1; max-width: 220px; }
+.search-form input { margin-bottom: 0; }
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.result-info { flex: 1; }
+.result-info h3 { margin: 0 0 0.2rem; }
+.result-info p { margin: 0; }
+.distance { font-size: 1.15rem; font-weight: 700; color: var(--primary); }

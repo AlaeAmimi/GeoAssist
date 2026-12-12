@@ -6,7 +6,10 @@ const LINKS = {
     { to: '/client/sites', label: 'My sites' },
     { to: '/client/interventions', label: 'Interventions' },
   ],
-  technicien: [{ to: '/technicien/position', label: 'My position' }],
+    technicien: [
+    { to: '/technicien/position', label: 'My position' },
+    { to: '/technicien/search', label: 'Nearby search' },
+  ],
 };
 
 export default function Navbar() {
