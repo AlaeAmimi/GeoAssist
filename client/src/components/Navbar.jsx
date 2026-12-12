@@ -5,10 +5,12 @@ const LINKS = {
   client: [
     { to: '/client/sites', label: 'My sites' },
     { to: '/client/interventions', label: 'Interventions' },
+    { to: '/client/dashboard', label: 'Dashboard' },
   ],
-    technicien: [
+  technicien: [
     { to: '/technicien/position', label: 'My position' },
     { to: '/technicien/search', label: 'Nearby search' },
+    { to: '/technicien/missions', label: 'My missions' },
   ],
 };
 

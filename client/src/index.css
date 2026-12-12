@@ -303,3 +303,18 @@ textarea { min-height: 110px; resize: vertical; }
 .result-info h3 { margin: 0 0 0.2rem; }
 .result-info p { margin: 0; }
 .distance { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+/* active mission and dashboard */
+.active-mission {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-left: 4px solid var(--primary);
+}
+.active-mission h2 { margin: 0.2rem 0; }
+.active-mission p { margin: 0; }
+.active-mission-side { display: flex; align-items: center; gap: 1rem; }
+
+.stat { margin-bottom: 0; }
+.stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+.grid + .card { margin-top: 1rem; }
